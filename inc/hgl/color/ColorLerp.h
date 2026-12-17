@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include<hgl/color/Color3f.h>
 #include<hgl/color/Color4f.h>
@@ -72,9 +72,9 @@ namespace hgl
         if(t >= 1) return b;
 
         return Color3ub(
-            uint8(a.r + (b.r - a.r) * t),
-            uint8(a.g + (b.g - a.g) * t),
-            uint8(a.b + (b.b - a.b) * t)
+            ColorRoundByte(a.r + (b.r - a.r) * t),
+            ColorRoundByte(a.g + (b.g - a.g) * t),
+            ColorRoundByte(a.b + (b.b - a.b) * t)
         );
     }
 
@@ -91,10 +91,10 @@ namespace hgl
         if(t >= 1) return b;
 
         return Color4ub(
-            uint8(a.r + (b.r - a.r) * t),
-            uint8(a.g + (b.g - a.g) * t),
-            uint8(a.b + (b.b - a.b) * t),
-            uint8(a.a + (b.a - a.a) * t)
+            ColorRoundByte(a.r + (b.r - a.r) * t),
+            ColorRoundByte(a.g + (b.g - a.g) * t),
+            ColorRoundByte(a.b + (b.b - a.b) * t),
+            ColorRoundByte(a.a + (b.a - a.a) * t)
         );
     }
 
@@ -162,9 +162,9 @@ namespace hgl
         float smooth_t = (1.0f - cosf(t * std::numbers::pi_v<float>)) * 0.5f;
 
         return Color3ub(
-            uint8(a.r + (b.r - a.r) * smooth_t),
-            uint8(a.g + (b.g - a.g) * smooth_t),
-            uint8(a.b + (b.b - a.b) * smooth_t)
+            ColorRoundByte(a.r + (b.r - a.r) * smooth_t),
+            ColorRoundByte(a.g + (b.g - a.g) * smooth_t),
+            ColorRoundByte(a.b + (b.b - a.b) * smooth_t)
         );
     }
 
@@ -183,10 +183,10 @@ namespace hgl
         float smooth_t = (1.0f - cosf(t * std::numbers::pi_v<float>)) * 0.5f;
 
         return Color4ub(
-            uint8(a.r + (b.r - a.r) * smooth_t),
-            uint8(a.g + (b.g - a.g) * smooth_t),
-            uint8(a.b + (b.b - a.b) * smooth_t),
-            uint8(a.a + (b.a - a.a) * smooth_t)
+            ColorRoundByte(a.r + (b.r - a.r) * smooth_t),
+            ColorRoundByte(a.g + (b.g - a.g) * smooth_t),
+            ColorRoundByte(a.b + (b.b - a.b) * smooth_t),
+            ColorRoundByte(a.a + (b.a - a.a) * smooth_t)
         );
     }
 
@@ -254,9 +254,9 @@ namespace hgl
         float cubic_t = t * t * (3.0f - 2.0f * t);
 
         return Color3ub(
-            uint8(a.r + (b.r - a.r) * cubic_t),
-            uint8(a.g + (b.g - a.g) * cubic_t),
-            uint8(a.b + (b.b - a.b) * cubic_t)
+            ColorRoundByte(a.r + (b.r - a.r) * cubic_t),
+            ColorRoundByte(a.g + (b.g - a.g) * cubic_t),
+            ColorRoundByte(a.b + (b.b - a.b) * cubic_t)
         );
     }
 
@@ -275,10 +275,10 @@ namespace hgl
         float cubic_t = t * t * (3.0f - 2.0f * t);
 
         return Color4ub(
-            uint8(a.r + (b.r - a.r) * cubic_t),
-            uint8(a.g + (b.g - a.g) * cubic_t),
-            uint8(a.b + (b.b - a.b) * cubic_t),
-            uint8(a.a + (b.a - a.a) * cubic_t)
+            ColorRoundByte(a.r + (b.r - a.r) * cubic_t),
+            ColorRoundByte(a.g + (b.g - a.g) * cubic_t),
+            ColorRoundByte(a.b + (b.b - a.b) * cubic_t),
+            ColorRoundByte(a.a + (b.a - a.a) * cubic_t)
         );
     }
 
@@ -357,9 +357,9 @@ namespace hgl
         float weight_b = t * t;
 
         return Color3ub(
-            uint8(float(a.r) * weight_a + float(control.r) * weight_control + float(b.r) * weight_b),
-            uint8(float(a.g) * weight_a + float(control.g) * weight_control + float(b.g) * weight_b),
-            uint8(float(a.b) * weight_a + float(control.b) * weight_control + float(b.b) * weight_b)
+            ColorRoundByte(float(a.r) * weight_a + float(control.r) * weight_control + float(b.r) * weight_b),
+            ColorRoundByte(float(a.g) * weight_a + float(control.g) * weight_control + float(b.g) * weight_b),
+            ColorRoundByte(float(a.b) * weight_a + float(control.b) * weight_control + float(b.b) * weight_b)
         );
     }
 
@@ -382,10 +382,10 @@ namespace hgl
         float weight_b = t * t;
 
         return Color4ub(
-            uint8(float(a.r) * weight_a + float(control.r) * weight_control + float(b.r) * weight_b),
-            uint8(float(a.g) * weight_a + float(control.g) * weight_control + float(b.g) * weight_b),
-            uint8(float(a.b) * weight_a + float(control.b) * weight_control + float(b.b) * weight_b),
-            uint8(float(a.a) * weight_a + float(control.a) * weight_control + float(b.a) * weight_b)
+            ColorRoundByte(float(a.r) * weight_a + float(control.r) * weight_control + float(b.r) * weight_b),
+            ColorRoundByte(float(a.g) * weight_a + float(control.g) * weight_control + float(b.g) * weight_b),
+            ColorRoundByte(float(a.b) * weight_a + float(control.b) * weight_control + float(b.b) * weight_b),
+            ColorRoundByte(float(a.a) * weight_a + float(control.a) * weight_control + float(b.a) * weight_b)
         );
     }
 }//namespace hgl

@@ -19,9 +19,9 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     void Color3f::clamp()
     {
-        if(r<0)r=0;if(r>1)r=1;
-        if(g<0)g=0;if(g>1)g=1;
-        if(b<0)b=0;if(b>1)b=1;
+        r=ColorClamp01(r);
+        g=ColorClamp01(g);
+        b=ColorClamp01(b);
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -34,15 +34,14 @@ namespace hgl
         if(t<=0)return;
         if(t>=1)
         {
-            r=nr;
-            g=ng;
-            b=nb;
+            set(nr,ng,nb);
             return;
         }
 
         r+=(nr-r)*t;
         g+=(ng-g)*t;
         b+=(nb-b)*t;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -55,9 +54,7 @@ namespace hgl
         if(t<=0)return;
         if(t>=1)
         {
-            r=c.r;
-            g=c.g;
-            b=c.b;
+            *this=c;
             return;
         }
 
@@ -67,6 +64,7 @@ namespace hgl
         r+=(c.r-r)*smooth_t;
         g+=(c.g-g)*smooth_t;
         b+=(c.b-b)*smooth_t;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -79,9 +77,7 @@ namespace hgl
         if(t<=0)return;
         if(t>=1)
         {
-            r=c.r;
-            g=c.g;
-            b=c.b;
+            *this=c;
             return;
         }
 
@@ -91,6 +87,7 @@ namespace hgl
         r+=(c.r-r)*cubic_t;
         g+=(c.g-g)*cubic_t;
         b+=(c.b-b)*cubic_t;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -104,9 +101,7 @@ namespace hgl
         if(t<=0)return;
         if(t>=1)
         {
-            r=end.r;
-            g=end.g;
-            b=end.b;
+            *this=end;
             return;
         }
 
@@ -119,6 +114,7 @@ namespace hgl
         r = r * weight_start + control.r * weight_control + end.r * weight_end;
         g = g * weight_start + control.g * weight_control + end.g * weight_end;
         b = b * weight_start + control.b * weight_control + end.b * weight_end;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     void Color3f::makeGrey()
@@ -132,7 +128,7 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     Color3ub Color3f::toColor3ub() const
     {
-        return Color3ub(uint8(r * 255.0f), uint8(g * 255.0f), uint8(b * 255.0f));
+        return Color3ub(ColorUNorm8(r), ColorUNorm8(g), ColorUNorm8(b));
     }
 
     //--------------------------------------------------------------------------------------------------

@@ -40,11 +40,7 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     Color3f LinearColor3f::toSRGB() const
     {
-        Color3f result;
-        result.r = Linear2sRGB(r);
-        result.g = Linear2sRGB(g);
-        result.b = Linear2sRGB(b);
-        return result;
+        return Color3f(Linear2sRGB(r),Linear2sRGB(g),Linear2sRGB(b));
     }
 
     //--------------------------------------------------------------------------------------------------

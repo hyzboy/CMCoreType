@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include<hgl/color/Color3f.h>
+#include<hgl/color/ColorUtils.h>
 #include<glm/glm.hpp>
 #include<glm/gtc/packing.hpp>
 
@@ -9,10 +10,10 @@ namespace hgl
     class Color4ub;  // Forward declaration
 
     #define HGL_FLOAT_TO_U32(c1,c2,c3,c4)   uint32( \
-                                                    (uint8(c1 * 255) << 24  )   |   \
-                                                    (uint8(c2 * 255) << 16  )   |   \
-                                                    (uint8(c3 * 255) << 8   )   |   \
-                                                    (uint8(c4 * 255)        )   )
+                                                    (uint32(ColorUNorm8(c1)) << 24) | \
+                                                    (uint32(ColorUNorm8(c2)) << 16) | \
+                                                    (uint32(ColorUNorm8(c3)) << 8 ) | \
+                                                    (uint32(ColorUNorm8(c4)))       )
 
     #define HGL_FLOAT_TO_RGBA8(r,g,b,a) HGL_FLOAT_TO_U32(r,g,b,a)
     #define HGL_FLOAT_TO_BGRA8(r,g,b,a) HGL_FLOAT_TO_U32(b,g,r,a)
@@ -81,9 +82,9 @@ namespace hgl
         void setLum(float v){if(v<0)setZero();else if(v>1)setOne();else{x=v;y=v;z=v;}}               ///<设置颜色
 
         // 插值函数
-        void lerp(float nr, float ng, float nb, float t);                                         ///<插值到另一颜色(t:0=当前,1=目标)
-        void lerp(const Color4f &c, float t){lerp(c.x,c.y,c.z,t);}                                  ///<插值到另一颜色
-        void lerp(const Color3f &c, float t){lerp(c.x,c.y,c.z,t);}                                  ///<插值到另一颜色
+        void lerp(float nr, float ng, float nb, float na, float t);                                ///<插值到另一颜色(t:0=当前,1=目标)
+        void lerp(const Color4f &c, float t){lerp(c.x,c.y,c.z,c.w,t);}                              ///<插值RGBA到另一颜色
+        void lerp(const Color3f &c, float t){lerp(c.x,c.y,c.z,w,t);}                                ///<插值RGB，保持当前alpha
 
         void lerpSmooth(const Color4f &c, float t);                                                 ///<余弦插值到另一颜色
         void lerpCubic(const Color4f &c, float t);                                                  ///<三次插值到另一颜色

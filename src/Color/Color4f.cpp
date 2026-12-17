@@ -9,20 +9,20 @@ namespace hgl
 {
     Color4f::Color4f(const Color4ub &v)
     {
-        r = float(v.r) / 255.0f;
-        g = float(v.g) / 255.0f;
-        b = float(v.b) / 255.0f;
-        a = float(v.a) / 255.0f;
+        r = ColorFromUNorm8(v.r);
+        g = ColorFromUNorm8(v.g);
+        b = ColorFromUNorm8(v.b);
+        a = ColorFromUNorm8(v.a);
         clamp();
     }
 
     //--------------------------------------------------------------------------------------------------
     void Color4f::clamp()
     {
-        if(r<0)r=0;if(r>1)r=1;
-        if(g<0)g=0;if(g>1)g=1;
-        if(b<0)b=0;if(b>1)b=1;
-        if(a<0)a=0;if(a>1)a=1;
+        r=ColorClamp01(r);
+        g=ColorClamp01(g);
+        b=ColorClamp01(b);
+        a=ColorClamp01(a);
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -30,20 +30,20 @@ namespace hgl
     * @param nr,ng,nb 新的颜色
     * @param t 过渡比例,0时为当前的颜色,1时为nr,ng,nb
     */
-    void Color4f::lerp(float nr,float ng,float nb,float t)
+    void Color4f::lerp(float nr,float ng,float nb,float na,float t)
     {
         if(t<=0)return;
         if(t>=1)
         {
-            r=nr;
-            g=ng;
-            b=nb;
+            set(nr,ng,nb,na);
             return;
         }
 
         r+=(nr-r)*t;
         g+=(ng-g)*t;
         b+=(nb-b)*t;
+        a+=(na-a)*t;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -70,6 +70,7 @@ namespace hgl
         g+=(c.g-g)*smooth_t;
         b+=(c.b-b)*smooth_t;
         a+=(c.a-a)*smooth_t;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -96,6 +97,7 @@ namespace hgl
         g+=(c.g-g)*cubic_t;
         b+=(c.b-b)*cubic_t;
         a+=(c.a-a)*cubic_t;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -126,6 +128,7 @@ namespace hgl
         g = g * weight_start + control.g * weight_control + end.g * weight_end;
         b = b * weight_start + control.b * weight_control + end.b * weight_end;
         a = a * weight_start + control.a * weight_control + end.a * weight_end;
+        clamp();
     }
     //--------------------------------------------------------------------------------------------------
     void Color4f::makeGrey()
@@ -139,16 +142,16 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     Color4ub Color4f::toColor4ub() const
     {
-        return Color4ub(uint8(r * 255.0f), uint8(g * 255.0f), uint8(b * 255.0f), uint8(a * 255.0f));
+        return Color4ub(ColorUNorm8(r), ColorUNorm8(g), ColorUNorm8(b), ColorUNorm8(a));
     }
 
     //--------------------------------------------------------------------------------------------------
     const Color4f &Color4f::operator = (const Color4ub &v)
     {
-        r = float(v.r) / 255.0f;
-        g = float(v.g) / 255.0f;
-        b = float(v.b) / 255.0f;
-        a = float(v.a) / 255.0f;
+        r = ColorFromUNorm8(v.r);
+        g = ColorFromUNorm8(v.g);
+        b = ColorFromUNorm8(v.b);
+        a = ColorFromUNorm8(v.a);
         clamp();
         return *this;
     }

@@ -17,10 +17,8 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     void LinearColor4f::clamp()
     {
-        // 线性颜色允许无限制的值,所以不做clamping
-        // Alpha保留在0-1范围
-        if(a<0)a=0;
-        if(a>1)a=1;
+        // RGB is unbounded for HDR; alpha always remains normalized.
+        a=ColorClamp01(a);
     }
 
     //--------------------------------------------------------------------------------------------------
@@ -43,12 +41,7 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     Color4f LinearColor4f::toSRGB() const
     {
-        Color4f result;
-        result.r = Linear2sRGB(r);
-        result.g = Linear2sRGB(g);
-        result.b = Linear2sRGB(b);
-        result.a = a;  // Alpha保持不变
-        return result;
+        return Color4f(Linear2sRGB(r),Linear2sRGB(g),Linear2sRGB(b),a);
     }
 
     //--------------------------------------------------------------------------------------------------
@@ -57,7 +50,7 @@ namespace hgl
         r = sRGB2Linear(v.r);
         g = sRGB2Linear(v.g);
         b = sRGB2Linear(v.b);
-        a = v.a;
+        a = ColorClamp01(v.a);
         return *this;
     }
 

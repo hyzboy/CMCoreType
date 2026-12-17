@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include<hgl/color/LinearColor3f.h>
+#include<hgl/color/ColorUtils.h>
 #include<glm/glm.hpp>
 
 namespace hgl
@@ -31,13 +32,14 @@ namespace hgl
         // 显式构造函数 - 调用父类构造
         explicit LinearColor4f(float v) : glm::vec4(v, v, v, 1.0f)                                 ///<单参数构造（灰度）
         {
+            clamp();
         }
 
-        LinearColor4f(float vr, float vg, float vb, float va) : glm::vec4(vr, vg, vb, va)         ///<四参数构造
+        LinearColor4f(float vr, float vg, float vb, float va) : glm::vec4(vr, vg, vb, ColorClamp01(va)) ///<四参数构造
         {
         }
 
-        LinearColor4f(const LinearColor3f &v, float va = 1.0f) : glm::vec4(v.x, v.y, v.z, va)      ///<从LinearColor3f构造
+        LinearColor4f(const LinearColor3f &v, float va = 1.0f) : glm::vec4(v.x, v.y, v.z, ColorClamp01(va)) ///<从LinearColor3f构造
         {
         }
 
@@ -47,11 +49,11 @@ namespace hgl
         void setZero(){x=0;y=0;z=0;w=0;}                                                            ///<全清为0
         void setOne(){x=1;y=1;z=1;w=1;}                                                             ///<全清为1
 
-        void blendA(const LinearColor4f &v, float va){x=v.x;y=v.y;z=v.z;w=v.w*va;}                  ///<混合Alpha
+        void blendA(const LinearColor4f &v, float va){x=v.x;y=v.y;z=v.z;w=ColorClamp01(v.w*va);}     ///<混合Alpha
 
         void set(float vr, float vg, float vb){x=vr;y=vg;z=vb;}                                     ///<设置RGB
-        void set(float vr, float vg, float vb, float va){x=vr;y=vg;z=vb;w=va;}                      ///<设置RGBA
-        void setFrom3f(const LinearColor3f &v, float va = 1.0f){x=v.x;y=v.y;z=v.z;w=va;}            ///<从LinearColor3f设置
+        void set(float vr, float vg, float vb, float va){x=vr;y=vg;z=vb;w=ColorClamp01(va);}        ///<设置RGBA
+        void setFrom3f(const LinearColor3f &v, float va = 1.0f){x=v.x;y=v.y;z=v.z;w=ColorClamp01(va);} ///<从LinearColor3f设置
 
         void setLum(float v){x=v;y=v;z=v;}                                                          ///<设置亮度
 
@@ -70,23 +72,23 @@ namespace hgl
         bool operator == (const LinearColor4f &)const;
         bool operator != (const LinearColor4f &)const;
 
-        void operator += (const LinearColor4f &v){x+=v.x;y+=v.y;z+=v.z;w+=v.w;}
-        void operator -= (const LinearColor4f &v){x-=v.x;y-=v.y;z-=v.z;w-=v.w;}
-        void operator *= (const LinearColor4f &v){x*=v.x;y*=v.y;z*=v.z;w*=v.w;}
-        void operator /= (const LinearColor4f &v){x/=v.x;y/=v.y;z/=v.z;w/=v.w;}
+        void operator += (const LinearColor4f &v){x+=v.x;y+=v.y;z+=v.z;w=ColorClamp01(w+v.w);}
+        void operator -= (const LinearColor4f &v){x-=v.x;y-=v.y;z-=v.z;w=ColorClamp01(w-v.w);}
+        void operator *= (const LinearColor4f &v){x*=v.x;y*=v.y;z*=v.z;w=ColorClamp01(w*v.w);}
+        void operator /= (const LinearColor4f &v){x/=v.x;y/=v.y;z/=v.z;w=v.w!=0.0f?ColorClamp01(w/v.w):1.0f;}
 
         void operator += (const LinearColor3f &v){x+=v.x;y+=v.y;z+=v.z;}
         void operator -= (const LinearColor3f &v){x-=v.x;y-=v.y;z-=v.z;}
         void operator *= (const LinearColor3f &v){x*=v.x;y*=v.y;z*=v.z;}
         void operator /= (const LinearColor3f &v){x/=v.x;y/=v.y;z/=v.z;}
 
-        void operator *= (float v){x*=v;y*=v;z*=v;w*=v;}
-        void operator /= (float v){x/=v;y/=v;z/=v;w/=v;}
+        void operator *= (float v){x*=v;y*=v;z*=v;w=ColorClamp01(w*v);}
+        void operator /= (float v){x/=v;y/=v;z/=v;w=v!=0.0f?ColorClamp01(w/v):1.0f;}
 
         LinearColor4f operator + (const LinearColor4f &v) const {return LinearColor4f(x+v.x,y+v.y,z+v.z,w+v.w);}
         LinearColor4f operator - (const LinearColor4f &v) const {return LinearColor4f(x-v.x,y-v.y,z-v.z,w-v.w);}
         LinearColor4f operator * (const LinearColor4f &v) const {return LinearColor4f(x*v.x,y*v.y,z*v.z,w*v.w);}
-        LinearColor4f operator / (const LinearColor4f &v) const {return LinearColor4f(x/v.x,y/v.y,z/v.z,w/v.w);}
+        LinearColor4f operator / (const LinearColor4f &v) const {return LinearColor4f(x/v.x,y/v.y,z/v.z,v.w!=0.0f?w/v.w:1.0f);}
 
         LinearColor4f operator + (const LinearColor3f &v) const {return LinearColor4f(x+v.x,y+v.y,z+v.z,w);}
         LinearColor4f operator - (const LinearColor3f &v) const {return LinearColor4f(x-v.x,y-v.y,z-v.z,w);}
@@ -94,7 +96,7 @@ namespace hgl
         LinearColor4f operator / (const LinearColor3f &v) const {return LinearColor4f(x/v.x,y/v.y,z/v.z,w);}
 
         LinearColor4f operator * (float v) const {return LinearColor4f(x*v,y*v,z*v,w*v);}
-        LinearColor4f operator / (float v) const {return LinearColor4f(x/v,y/v,z/v,w/v);}
+        LinearColor4f operator / (float v) const {return LinearColor4f(x/v,y/v,z/v,v!=0.0f?w/v:1.0f);}
 
         operator float *() {return(&x);}
         operator const float *() const {return(&x);}

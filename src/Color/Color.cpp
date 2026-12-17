@@ -318,6 +318,11 @@ namespace hgl
 
     #undef DEF_COLOR
 
+    bool IsValidColor(const enum class COLOR &ce)
+    {
+        return static_cast<size_t>(ce) < static_cast<size_t>(COLOR::RANGE_SIZE);
+    }
+
     bool GetRGB(const enum class COLOR &ce,Color3ub &color)
     {
         RANGE_CHECK_RETURN_FALSE(ce);
@@ -344,70 +349,73 @@ namespace hgl
         return(true);
     }
 
-    const uint32 GetRGBA(const enum class COLOR &ce,const uint8 &alpha)
+    uint32 GetRGBA(const enum class COLOR &ce,const uint8 &alpha)
     {
+        if(!IsValidColor(ce))
+            return 0;
+
         const COLOR_DEF &c=prv_color[size_t(ce)];
 
         return c.rgba|alpha;
     }
 
-    const uint32 GetABGR(const enum class COLOR &ce,const uint8 &alpha)
+    uint32 GetABGR(const enum class COLOR &ce,const uint8 &alpha)
     {
+        if(!IsValidColor(ce))
+            return 0;
+
         const COLOR_DEF &c=prv_color[size_t(ce)];
 
-        return c.abgr|(alpha<<24);
+        return c.abgr|(uint32(alpha)<<24);
     }
 
-    const Color3f GetColor3f(const enum class COLOR &ce)
+    Color3f GetColor3f(const enum class COLOR &ce)
     {
+        if(!IsValidColor(ce))
+            return Color3f(0.0f,0.0f,0.0f);
+
         const COLOR_DEF &c=prv_color[size_t(ce)];
 
         return Color3f(c.r,c.g,c.b);
     }
 
-    const Color4f GetColor4f(const enum class COLOR &ce,const float &alpha)
+    Color4f GetColor4f(const enum class COLOR &ce,const float &alpha)
     {
+        const float safe_alpha=ColorClamp01(alpha);
+        if(!IsValidColor(ce))
+            return Color4f(0.0f,0.0f,0.0f,safe_alpha);
+
         const COLOR_DEF &c=prv_color[size_t(ce)];
 
-        return Color4f(c.r,c.g,c.b,alpha);
+        return Color4f(c.r,c.g,c.b,safe_alpha);
     }
 
-    const Color4ub GetColor4ub(const enum class COLOR &ce,const float &alpha)
+    Color4ub GetColor4ub(const enum class COLOR &ce,const float &alpha)
     {
+        const uint8 a=ColorUNorm8(alpha);
+        if(!IsValidColor(ce))
+            return Color4ub(0,0,0,a);
+
         const COLOR_DEF &c=prv_color[size_t(ce)];
-
-        uint8 a;
-
-        if(alpha>=1.0)
-            a=255;
-        else
-        if(alpha<=0.0)
-            a=0;
-        else
-            a=uint8(alpha*255.0f);
 
         return Color4ub(c.red,c.green,c.blue,a);
     }
 
-    const Color3f GetYCbCrColor3f(const enum class COLOR &ce)
+    YCbCrf GetYCbCr(const enum class COLOR &ce)
     {
+        if(!IsValidColor(ce))
+            return YCbCrf{};
+
         const COLOR_DEF &c=prv_color[size_t(ce)];
 
-        return Color3f(c.y,c.cb,c.cr);
-    }
-
-    const Color4f GetYCbCrColor4f(const enum class COLOR &ce,const float &alpha)
-    {
-        const COLOR_DEF &c=prv_color[size_t(ce)];
-
-        return Color4f(c.y,c.cb,c.cr,alpha);
+        return YCbCrf{c.y,c.cb,c.cr};
     }
 
     /**
      * 根据光谱值获取对应的RGB值
      * @param l 光谱值(从400到700)
      */
-    const Color3f GetSpectralColor(const double l)
+    Color3f GetSpectralColor(const double l)
     {
         double t;
 

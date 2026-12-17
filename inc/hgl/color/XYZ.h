@@ -32,21 +32,6 @@ namespace hgl
         b =  0.0556434 * x - 0.2040259 * y + 1.0572252 * z;
     }
 
-    // uint8 特化
-    inline void RGB2XYZ(uint8 &x, uint8 &y, uint8 &z, const uint8 &r, const uint8 &g, const uint8 &b)
-    {
-        float fx, fy, fz;
-        RGB2XYZ(fx, fy, fz, r / 255.0f, g / 255.0f, b / 255.0f);
-        x = uint8(Clamp(fx * 255));
-        y = uint8(Clamp(fy * 255));
-        z = uint8(Clamp(fz * 255));
-    }
-    inline void XYZ2RGB(uint8 &r, uint8 &g, uint8 &b, const uint8 &x, const uint8 &y, const uint8 &z)
-    {
-        float fr, fg, fb;
-        XYZ2RGB(fr, fg, fb, x / 255.0f, y / 255.0f, z / 255.0f);
-        r = uint8(Clamp(fr * 255));
-        g = uint8(Clamp(fg * 255));
-        b = uint8(Clamp(fb * 255));
-    }
+    // XYZ is an unbounded linear-light domain; uint8 overloads were removed.
+    // Use the floating-point overloads above with linear RGB/XYZ values.
 }

@@ -133,20 +133,20 @@ namespace hgl
 
     constexpr uint32 RGBA16toA2BGR10(const uint16 r,const uint16 g,const uint16 b,const uint16 a)
     {
-        return ((a<<16)&0xC0000000)
-              |((b<<14)&0x3FF00000)
-              |((g<< 4)&0xFFC00)
-               |(a>> 6);
+        return ((uint32(a)<<16)&0xC0000000)
+              |((uint32(b)<<14)&0x3FF00000)
+              |((uint32(g)<< 4)&0x000FFC00)
+               |((uint32(r)>> 6)&0x000003FF);
     }
 
     inline void RGBA16toA2BGR10(uint32 *target,uint16 *src,uint size)
     {
         for(uint i=0;i<size;i++)
         {
-            *target=((src[3]<<16)&0xC0000000)
-                   |((src[2]<<14)&0x3FF00000)
-                   |((src[1]<< 4)&0xFFC00)
-                   | (src[0]>> 6);
+            *target=((uint32(src[3])<<16)&0xC0000000)
+                   |((uint32(src[2])<<14)&0x3FF00000)
+                   |((uint32(src[1])<< 4)&0x000FFC00)
+                   |((uint32(src[0])>> 6)&0x000003FF);
 
             ++target;
             src+=4;

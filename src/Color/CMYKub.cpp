@@ -11,36 +11,36 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     CMYKub::CMYKub(const CMYKf &v)
     {
-        x = uint8(v.x * 255.0f);
-        y = uint8(v.y * 255.0f);
-        z = uint8(v.z * 255.0f);
-        w = uint8(v.w * 255.0f);
+        x = ColorUNorm8(v.x);
+        y = ColorUNorm8(v.y);
+        z = ColorUNorm8(v.z);
+        w = ColorUNorm8(v.w);
         clamp();
     }
 
     //--------------------------------------------------------------------------------------------------
     void CMYKub::setf(float fc, float fm, float fy, float fk)
     {
-        x = uint8(fc * 255.0f);
-        y = uint8(fm * 255.0f);
-        z = uint8(fy * 255.0f);
-        w = uint8(fk * 255.0f);
+        x = ColorUNorm8(fc);
+        y = ColorUNorm8(fm);
+        z = ColorUNorm8(fy);
+        w = ColorUNorm8(fk);
         clamp();
     }
 
     //--------------------------------------------------------------------------------------------------
     CMYKf CMYKub::toCMYKf() const
     {
-        return CMYKf(float(x) / 255.0f, float(y) / 255.0f, float(z) / 255.0f, float(w) / 255.0f);
+        return CMYKf(ColorFromUNorm8(x), ColorFromUNorm8(y), ColorFromUNorm8(z), ColorFromUNorm8(w));
     }
 
     //--------------------------------------------------------------------------------------------------
     const CMYKub &CMYKub::operator=(const CMYKf &v)
     {
-        x = uint8(v.x * 255.0f);
-        y = uint8(v.y * 255.0f);
-        z = uint8(v.z * 255.0f);
-        w = uint8(v.w * 255.0f);
+        x = ColorUNorm8(v.x);
+        y = ColorUNorm8(v.y);
+        z = ColorUNorm8(v.z);
+        w = ColorUNorm8(v.w);
         clamp();
         return *this;
     }

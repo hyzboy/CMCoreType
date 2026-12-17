@@ -2,6 +2,7 @@
 
 #include<hgl/platform/Platform.h>
 #include<hgl/math/ClampUtil.h>
+#include<hgl/color/ColorUtils.h>
 #include<glm/glm.hpp>
 
 namespace hgl
@@ -76,21 +77,21 @@ namespace hgl
         bool operator == (const Color3ub &)const;
         bool operator != (const Color3ub &)const;
 
-        void operator += (const Color3ub &v){x+=v.x;y+=v.y;z+=v.z;clamp();}
-        void operator -= (const Color3ub &v){x-=v.x;y-=v.y;z-=v.z;clamp();}
-        void operator *= (const Color3ub &v){x*=v.x;y*=v.y;z*=v.z;clamp();}
-        void operator /= (const Color3ub &v){x/=v.x;y/=v.y;z/=v.z;clamp();}
+        void operator += (const Color3ub &v){x=ColorAddU8(x,int(v.x));y=ColorAddU8(y,int(v.y));z=ColorAddU8(z,int(v.z));}
+        void operator -= (const Color3ub &v){x=ColorAddU8(x,-int(v.x));y=ColorAddU8(y,-int(v.y));z=ColorAddU8(z,-int(v.z));}
+        void operator *= (const Color3ub &v){x=ColorMulU8(x,v.x);y=ColorMulU8(y,v.y);z=ColorMulU8(z,v.z);}
+        void operator /= (const Color3ub &v){x=ColorDivideU8(x,v.x);y=ColorDivideU8(y,v.y);z=ColorDivideU8(z,v.z);}
 
-        void operator *= (float v){x=uint8(x*v);y=uint8(y*v);z=uint8(z*v);clamp();}
-        void operator /= (float v){x=uint8(x/v);y=uint8(y/v);z=uint8(z/v);clamp();}
+        void operator *= (float v){x=ColorScaleU8(x,v);y=ColorScaleU8(y,v);z=ColorScaleU8(z,v);}
+        void operator /= (float v){x=ColorDivideU8Float(x,v);y=ColorDivideU8Float(y,v);z=ColorDivideU8Float(z,v);}
 
-        Color3ub operator + (const Color3ub &v) const {return Color3ub(x+v.x,y+v.y,z+v.z);}
-        Color3ub operator - (const Color3ub &v) const {return Color3ub(x-v.x,y-v.y,z-v.z);}
-        Color3ub operator * (const Color3ub &v) const {return Color3ub(x*v.x,y*v.y,z*v.z);}
-        Color3ub operator / (const Color3ub &v) const {return Color3ub(x/v.x,y/v.y,z/v.z);}
+        Color3ub operator + (const Color3ub &v) const {return Color3ub(ColorAddU8(x,int(v.x)),ColorAddU8(y,int(v.y)),ColorAddU8(z,int(v.z)));}
+        Color3ub operator - (const Color3ub &v) const {return Color3ub(ColorAddU8(x,-int(v.x)),ColorAddU8(y,-int(v.y)),ColorAddU8(z,-int(v.z)));}
+        Color3ub operator * (const Color3ub &v) const {return Color3ub(ColorMulU8(x,v.x),ColorMulU8(y,v.y),ColorMulU8(z,v.z));}
+        Color3ub operator / (const Color3ub &v) const {return Color3ub(ColorDivideU8(x,v.x),ColorDivideU8(y,v.y),ColorDivideU8(z,v.z));}
 
-        Color3ub operator * (float v) const {return Color3ub(uint8(x*v),uint8(y*v),uint8(z*v));}
-        Color3ub operator / (float v) const {return Color3ub(uint8(x/v),uint8(y/v),uint8(z/v));}
+        Color3ub operator * (float v) const {return Color3ub(ColorScaleU8(x,v),ColorScaleU8(y,v),ColorScaleU8(z,v));}
+        Color3ub operator / (float v) const {return Color3ub(ColorDivideU8Float(x,v),ColorDivideU8Float(y,v),ColorDivideU8Float(z,v));}
 
         operator uint8 *() const {return(const_cast<uint8*>(&x));}                                 //使得本类可以直接当做uint8 *使用
         operator const uint8 *() const {return(&x);}                                                //使得本类可以直接当做const uint8 *使用
@@ -108,28 +109,25 @@ namespace hgl
     // Non-member scalar-color operations to support expressions like "float + Color3ub" and return Color3ub
     inline hgl::Color3ub operator + (float lhs, const hgl::Color3ub &rhs)
     {
-        int l = int(lhs);
-        return hgl::Color3ub(hgl::ClampU8(l + int(rhs.x)), hgl::ClampU8(l + int(rhs.y)), hgl::ClampU8(l + int(rhs.z)));
+        return hgl::Color3ub(hgl::ColorRoundByte(lhs + float(rhs.x)), hgl::ColorRoundByte(lhs + float(rhs.y)), hgl::ColorRoundByte(lhs + float(rhs.z)));
     }
 
     inline hgl::Color3ub operator - (float lhs, const hgl::Color3ub &rhs)
     {
-        int l = int(lhs);
-        return hgl::Color3ub(hgl::ClampU8(l - int(rhs.x)), hgl::ClampU8(l - int(rhs.y)), hgl::ClampU8(l - int(rhs.z)));
+        return hgl::Color3ub(hgl::ColorRoundByte(lhs - float(rhs.x)), hgl::ColorRoundByte(lhs - float(rhs.y)), hgl::ColorRoundByte(lhs - float(rhs.z)));
     }
 
     inline hgl::Color3ub operator * (float lhs, const hgl::Color3ub &rhs)
     {
-        return hgl::Color3ub(hgl::ClampU8(int(rhs.x * lhs)), hgl::ClampU8(int(rhs.y * lhs)), hgl::ClampU8(int(rhs.z * lhs)));
+        return hgl::Color3ub(hgl::ColorScaleU8(rhs.x, lhs), hgl::ColorScaleU8(rhs.y, lhs), hgl::ColorScaleU8(rhs.z, lhs));
     }
 
     inline hgl::Color3ub operator / (float lhs, const hgl::Color3ub &rhs)
     {
-        int l = int(lhs);
-        int rx = (rhs.x != 0) ? (l / int(rhs.x)) : 255;
-        int ry = (rhs.y != 0) ? (l / int(rhs.y)) : 255;
-        int rz = (rhs.z != 0) ? (l / int(rhs.z)) : 255;
-        return hgl::Color3ub(hgl::ClampU8(rx), hgl::ClampU8(ry), hgl::ClampU8(rz));
+        const float rx = (rhs.x != 0) ? (lhs / float(rhs.x)) : 255.0f;
+        const float ry = (rhs.y != 0) ? (lhs / float(rhs.y)) : 255.0f;
+        const float rz = (rhs.z != 0) ? (lhs / float(rhs.z)) : 255.0f;
+        return hgl::Color3ub(hgl::ColorRoundByte(rx), hgl::ColorRoundByte(ry), hgl::ColorRoundByte(rz));
     }
 
 }//namespace hgl

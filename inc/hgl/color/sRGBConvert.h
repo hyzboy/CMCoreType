@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include<cmath>
 #include<concepts>
@@ -287,17 +287,13 @@ namespace hgl
     template<FloatingPoint T>
     inline T hlgToLinear(T x) noexcept
     {
-        if (x == static_cast<T>(0.0))
+        if (x <= static_cast<T>(0.0))
             return static_cast<T>(0.0);
 
-        if (x < static_cast<T>(0.5))
-        {
-            return (x / static_cast<T>(HLG_B)) * (x / static_cast<T>(HLG_B));
-        }
+        if (x <= static_cast<T>(0.5))
+            return (x * x) / static_cast<T>(3.0);
         else
-        {
-            return (std::exp((x - static_cast<T>(HLG_C)) / static_cast<T>(HLG_A)) + static_cast<T>(HLG_B)) / 12.0;
-        }
+            return (std::exp((x - static_cast<T>(HLG_C)) / static_cast<T>(HLG_A)) + static_cast<T>(HLG_B)) / static_cast<T>(12.0);
     }
 
     /**
@@ -308,10 +304,10 @@ namespace hgl
     template<FloatingPoint T>
     inline T linearToHLG(T l) noexcept
     {
-        if (l == static_cast<T>(0.0))
+        if (l <= static_cast<T>(0.0))
             return static_cast<T>(0.0);
 
-        if (l < static_cast<T>(1.0 / 12.0))
+        if (l <= static_cast<T>(1.0 / 12.0))
         {
             return std::sqrt(3.0 * l);
         }
@@ -513,34 +509,115 @@ namespace hgl
 
     // ===== Vulkan 颜色空间通用转换 =====
 
-    /**
-    * 使用指定的 Vulkan 颜色空间将 RGB 三原色转换为线性 RGB
-    * @param r, g, b 在指定颜色空间中的颜色分量 (0.0 - 1.0)
-    * @param colorspace Vulkan 颜色空间 (VkColorSpaceKHR 值作为 int)
-    * @param lr, lg, lb 输出线性颜色分量
-    */
-    template<FloatingPoint T>
-    inline void colorspaceToLinear(T r, T g, T b, int colorspace, T &lr, T &lg, T &lb) noexcept
+    enum class ColorGamut : uint8_t
     {
-        TransferFunction tf = getTransferFunctionFromVulkanColorSpace(colorspace);
-        lr = toLinear(r, tf);
-        lg = toLinear(g, tf);
-        lb = toLinear(b, tf);
+        SRGB,
+        DisplayP3,
+        BT2020,
+        AdobeRGB
+    };
+
+    struct LinearRGBMatrix3
+    {
+        double m[3][3];
+    };
+
+    // Matrices convert linear target-gamut RGB to linear sRGB (Rec.709 primaries, D65).
+    constexpr LinearRGBMatrix3 kLinearRGBToSRGBIdentity{{{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}}};
+    constexpr LinearRGBMatrix3 kLinearDisplayP3ToSRGB{{{1.2249401, -0.2249404, 0.0}, {-0.0420569, 1.0420571, 0.0}, {-0.0196376, -0.0786361, 1.0982735}}};
+    constexpr LinearRGBMatrix3 kLinearBT2020ToSRGB{{{1.6604910, -0.5876411, -0.0728499}, {-0.1245505, 1.1328999, -0.0083494}, {-0.0181508, -0.1005789, 1.1187297}}};
+    constexpr LinearRGBMatrix3 kLinearAdobeRGBToSRGB{{{1.39835574, -0.39835574, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}}};
+
+    constexpr LinearRGBMatrix3 kLinearSRGBToDisplayP3{{{0.82246202, 0.17753819, 0.0}, {0.03319415, 0.96680566, 0.0}, {0.01708267, 0.07239750, 0.91052001}}};
+    constexpr LinearRGBMatrix3 kLinearSRGBToBT2020{{{0.62740390, 0.32928302, 0.04331308}, {0.06909730, 0.91954040, 0.01136230}, {0.01639146, 0.08801332, 0.89559522}}};
+    constexpr LinearRGBMatrix3 kLinearSRGBToAdobeRGB{{{0.71512561, 0.28487439, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}}};
+
+    inline bool ResolveVulkanColorSpace(const int colorspace, TransferFunction &tf, ColorGamut &gamut) noexcept
+    {
+        switch (colorspace)
+        {
+            case 0:          tf = TransferFunction::SRGB;        gamut = ColorGamut::SRGB;      return true;
+            case 1000104001: tf = TransferFunction::DisplayP3;   gamut = ColorGamut::DisplayP3; return true;
+            case 1000104002: tf = TransferFunction::LinearSRGB;  gamut = ColorGamut::SRGB;      return true;
+            case 1000104003: tf = TransferFunction::SRGB;        gamut = ColorGamut::SRGB;      return true;
+            case 1000104004: tf = TransferFunction::LinearSRGB;  gamut = ColorGamut::DisplayP3; return true;
+            case 1000456000: tf = TransferFunction::Linear;      gamut = ColorGamut::SRGB;      return true;
+            case 1000456001: tf = TransferFunction::BT709;       gamut = ColorGamut::SRGB;      return true;
+            case 1000456002: tf = TransferFunction::Linear;      gamut = ColorGamut::BT2020;    return true;
+            case 1000462000: tf = TransferFunction::PQ;          gamut = ColorGamut::BT2020;    return true;
+            case 1000462001: tf = TransferFunction::HLG;         gamut = ColorGamut::BT2020;    return true;
+            case 1000462002: tf = TransferFunction::Linear;      gamut = ColorGamut::AdobeRGB;  return true;
+            case 1000462003: tf = TransferFunction::AdobeRGB;    gamut = ColorGamut::AdobeRGB;  return true;
+            default: return false;
+        }
+    }
+
+    inline const LinearRGBMatrix3 &GetLinearToSRGBMatrix(const ColorGamut gamut) noexcept
+    {
+        switch (gamut)
+        {
+            case ColorGamut::DisplayP3: return kLinearDisplayP3ToSRGB;
+            case ColorGamut::BT2020: return kLinearBT2020ToSRGB;
+            case ColorGamut::AdobeRGB: return kLinearAdobeRGBToSRGB;
+            case ColorGamut::SRGB:
+            default: return kLinearRGBToSRGBIdentity;
+        }
+    }
+
+    inline const LinearRGBMatrix3 &GetLinearSRGBToGamutMatrix(const ColorGamut gamut) noexcept
+    {
+        switch (gamut)
+        {
+            case ColorGamut::DisplayP3: return kLinearSRGBToDisplayP3;
+            case ColorGamut::BT2020: return kLinearSRGBToBT2020;
+            case ColorGamut::AdobeRGB: return kLinearSRGBToAdobeRGB;
+            case ColorGamut::SRGB:
+            default: return kLinearRGBToSRGBIdentity;
+        }
     }
 
     /**
-    * 使用指定的 Vulkan 颜色空间将线性 RGB 三原色转换到目标颜色空间
-    * @param lr, lg, lb 线性颜色分量
-    * @param colorspace 目标 Vulkan 颜色空间 (VkColorSpaceKHR 值作为 int)
-    * @param r, g, b 输出在指定颜色空间中的颜色分量
+    * 将指定 Vulkan 颜色空间解码并转换到线性 sRGB/Rec.709。
+    * 返回 false 表示该颜色空间不受支持，不修改输出。
     */
     template<FloatingPoint T>
-    inline void linearToColorspace(T lr, T lg, T lb, int colorspace, T &r, T &g, T &b) noexcept
+    inline bool colorspaceToLinear(T r, T g, T b, int colorspace, T &lr, T &lg, T &lb) noexcept
     {
-        TransferFunction tf = getTransferFunctionFromVulkanColorSpace(colorspace);
-        r = fromLinear(lr, tf);
-        g = fromLinear(lg, tf);
-        b = fromLinear(lb, tf);
+        TransferFunction tf;
+        ColorGamut gamut;
+        if (!ResolveVulkanColorSpace(colorspace, tf, gamut))
+            return false;
+
+        const T tr = toLinear(r, tf);
+        const T tg = toLinear(g, tf);
+        const T tb = toLinear(b, tf);
+        const LinearRGBMatrix3 &m = GetLinearToSRGBMatrix(gamut);
+        lr = static_cast<T>(m.m[0][0]) * tr + static_cast<T>(m.m[0][1]) * tg + static_cast<T>(m.m[0][2]) * tb;
+        lg = static_cast<T>(m.m[1][0]) * tr + static_cast<T>(m.m[1][1]) * tg + static_cast<T>(m.m[1][2]) * tb;
+        lb = static_cast<T>(m.m[2][0]) * tr + static_cast<T>(m.m[2][1]) * tg + static_cast<T>(m.m[2][2]) * tb;
+        return true;
+    }
+
+    /**
+    * 将线性 sRGB/Rec.709 转换到指定 Vulkan 颜色空间并编码。
+    * 返回 false 表示该颜色空间不受支持，不修改输出。
+    */
+    template<FloatingPoint T>
+    inline bool linearToColorspace(T lr, T lg, T lb, int colorspace, T &r, T &g, T &b) noexcept
+    {
+        TransferFunction tf;
+        ColorGamut gamut;
+        if (!ResolveVulkanColorSpace(colorspace, tf, gamut))
+            return false;
+
+        const LinearRGBMatrix3 &m = GetLinearSRGBToGamutMatrix(gamut);
+        const T tr = static_cast<T>(m.m[0][0]) * lr + static_cast<T>(m.m[0][1]) * lg + static_cast<T>(m.m[0][2]) * lb;
+        const T tg = static_cast<T>(m.m[1][0]) * lr + static_cast<T>(m.m[1][1]) * lg + static_cast<T>(m.m[1][2]) * lb;
+        const T tb = static_cast<T>(m.m[2][0]) * lr + static_cast<T>(m.m[2][1]) * lg + static_cast<T>(m.m[2][2]) * lb;
+        r = fromLinear(tr, tf);
+        g = fromLinear(tg, tf);
+        b = fromLinear(tb, tf);
+        return true;
     }
 
     // ===== 性能优化版本 =====

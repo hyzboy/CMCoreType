@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include<hgl/CoreType.h>
+#include<hgl/color/ColorUtils.h>
 
 namespace hgl
 {
@@ -20,9 +21,9 @@ namespace hgl
     */
     constexpr uint32 PackRGBA8Float(const float r,const float &g,const float &b,const float &a)
     {
-        return   static_cast<uint32>(r*255.0f)      |
-                (static_cast<uint32>(g*255.0f)<< 8) |
-                (static_cast<uint32>(b*255.0f)<<16) |
-                (static_cast<uint32>(a*255.0f)<<24);
+        return   static_cast<uint32>(ColorUNorm8(r))       |
+                (static_cast<uint32>(ColorUNorm8(g))<< 8) |
+                (static_cast<uint32>(ColorUNorm8(b))<<16) |
+                (static_cast<uint32>(ColorUNorm8(a))<<24);
     }
 }//namespace hgl

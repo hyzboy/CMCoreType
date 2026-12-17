@@ -1,6 +1,8 @@
 ﻿#pragma once
 
 #include <hgl/math/ClampUtil.h>
+#include <hgl/color/ColorUtils.h>
+#include <hgl/color/sRGBConvert.h>
 #include <cmath>
 
 namespace hgl
@@ -58,22 +60,26 @@ namespace hgl
 
     inline void RGB2OKLab(uint8 &l8, uint8 &a8, uint8 &b8, const uint8 &r8, const uint8 &g8, const uint8 &b_in8)
     {
-        float l, a, b;
-        RGB2OKLab(l, a, b, r8 / 255.0f, g8 / 255.0f, b_in8 / 255.0f);
-        l8 = uint8(Clamp(l * 255));
-        a8 = uint8(Clamp((a + 0.5f) * 255));
-        b8 = uint8(Clamp((b + 0.5f) * 255));
+        float lr = 0.0f, lg = 0.0f, lb = 0.0f;
+        sRGB2Linear(ColorFromUNorm8(r8), ColorFromUNorm8(g8), ColorFromUNorm8(b_in8), lr, lg, lb);
+        float l = 0.0f, a = 0.0f, b = 0.0f;
+        RGB2OKLab(l, a, b, lr, lg, lb);
+        l8 = ColorUNorm8(l);
+        a8 = ColorUNorm8(a + 0.5f);
+        b8 = ColorUNorm8(b + 0.5f);
     }
 
     inline void OKLab2RGB(uint8 &r8, uint8 &g8, uint8 &b8, const uint8 &l8, const uint8 &a8, const uint8 &b_in8)
     {
-        float r, g, b;
-        float l = l8 / 255.0f;
-        float a = a8 / 255.0f - 0.5f;
-        float lab_b = b_in8 / 255.0f - 0.5f;
+        const float l = ColorFromUNorm8(l8);
+        const float a = ColorFromUNorm8(a8) - 0.5f;
+        const float lab_b = ColorFromUNorm8(b_in8) - 0.5f;
+        float r = 0.0f, g = 0.0f, b = 0.0f;
         OKLab2RGB(r, g, b, l, a, lab_b);
-        r8 = uint8(Clamp(r * 255));
-        g8 = uint8(Clamp(g * 255));
-        b8 = uint8(Clamp(b * 255));
+        float sr = 0.0f, sg = 0.0f, sb = 0.0f;
+        Linear2sRGB(r, g, b, sr, sg, sb);
+        r8 = ColorUNorm8(sr);
+        g8 = ColorUNorm8(sg);
+        b8 = ColorUNorm8(sb);
     }
 }// namespace hgl

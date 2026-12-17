@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include<hgl/color/Lum.h>
+#include<hgl/color/ColorUtils.h>
 #include<glm/glm.hpp>
 
 namespace hgl

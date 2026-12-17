@@ -139,6 +139,9 @@ SOURCE_GROUP("Color\\Conversion" FILES ${COLOR_CONVERSION_FILES})
 SET(COLOR_OPERATIONS_FILES ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/ColorFormat.h
                            ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/ColorLerp.h
                            ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/ColorPacking.h
+                           ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/ColorUtils.h
+                           ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/ColorDecode.h
+                           ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/ColorDifference.h
                            ${CMCORETYPE_ROOT_INCLUDE_PATH}/hgl/color/Lum.h)
 SOURCE_GROUP("Color\\Operations" FILES ${COLOR_OPERATIONS_FILES})
 

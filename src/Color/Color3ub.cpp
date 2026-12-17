@@ -1,4 +1,4 @@
-﻿#include<hgl/color/Color3ub.h>
+#include<hgl/color/Color3ub.h>
 #include<hgl/color/Color3f.h>
 #include<hgl/color/Lum.h>
 #include<numbers>
@@ -14,18 +14,18 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     Color3ub::Color3ub(const Color3f &v)
     {
-        r = uint8(v.r * 255.0f);
-        g = uint8(v.g * 255.0f);
-        b = uint8(v.b * 255.0f);
+        r = ColorUNorm8(v.r);
+        g = ColorUNorm8(v.g);
+        b = ColorUNorm8(v.b);
         clamp();
     }
 
     //--------------------------------------------------------------------------------------------------
     void Color3ub::setf(float vr, float vg, float vb)
     {
-        r = uint8(vr * 255.0f);
-        g = uint8(vg * 255.0f);
-        b = uint8(vb * 255.0f);
+        r = ColorUNorm8(vr);
+        g = ColorUNorm8(vg);
+        b = ColorUNorm8(vb);
         clamp();
     }
 
@@ -46,9 +46,9 @@ namespace hgl
             return;
         }
 
-        r = uint8(r + (nr-r)*t);
-        g = uint8(g + (ng-g)*t);
-        b = uint8(b + (nb-b)*t);
+        r = ColorRoundByte(float(r) + (float(nr)-float(r))*t);
+        g = ColorRoundByte(float(g) + (float(ng)-float(g))*t);
+        b = ColorRoundByte(float(b) + (float(nb)-float(b))*t);
     }
 
     //--------------------------------------------------------------------------------------------------
@@ -71,9 +71,9 @@ namespace hgl
         // Cosine interpolation: (1 - cos(t * π)) / 2
         float smooth_t = (1.0f - cosf(t * std::numbers::pi_v<float>)) * 0.5f;
 
-        r = uint8(r + (c.r-r)*smooth_t);
-        g = uint8(g + (c.g-g)*smooth_t);
-        b = uint8(b + (c.b-b)*smooth_t);
+        r = ColorRoundByte(float(r) + (float(c.r)-float(r))*smooth_t);
+        g = ColorRoundByte(float(g) + (float(c.g)-float(g))*smooth_t);
+        b = ColorRoundByte(float(b) + (float(c.b)-float(b))*smooth_t);
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -95,9 +95,9 @@ namespace hgl
         // Cubic Hermite: 3t² - 2t³
         float cubic_t = t * t * (3.0f - 2.0f * t);
 
-        r = uint8(r + (c.r-r)*cubic_t);
-        g = uint8(g + (c.g-g)*cubic_t);
-        b = uint8(b + (c.b-b)*cubic_t);
+        r = ColorRoundByte(float(r) + (float(c.r)-float(r))*cubic_t);
+        g = ColorRoundByte(float(g) + (float(c.g)-float(g))*cubic_t);
+        b = ColorRoundByte(float(b) + (float(c.b)-float(b))*cubic_t);
     }
     //--------------------------------------------------------------------------------------------------
     /**
@@ -124,9 +124,9 @@ namespace hgl
         float weight_end = t * t;
 
         // Use float intermediate calculations to avoid overflow
-        r = uint8(float(r) * weight_start + float(control.r) * weight_control + float(end.r) * weight_end);
-        g = uint8(float(g) * weight_start + float(control.g) * weight_control + float(end.g) * weight_end);
-        b = uint8(float(b) * weight_start + float(control.b) * weight_control + float(end.b) * weight_end);
+        r = uint8(float(r) * weight_start + float(control.r) * weight_control + float(end.r) * weight_end + 0.5f);
+        g = uint8(float(g) * weight_start + float(control.g) * weight_control + float(end.g) * weight_end + 0.5f);
+        b = uint8(float(b) * weight_start + float(control.b) * weight_control + float(end.b) * weight_end + 0.5f);
     }
 
     //--------------------------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ namespace hgl
         float fr = float(r) / 255.0f;
         float fg = float(g) / 255.0f;
         float fb = float(b) / 255.0f;
-        return uint8(RGB2Lum(fr, fg, fb) * 255.0f);
+        return ColorUNorm8(RGB2Lum(fr, fg, fb));
     }
 
     //--------------------------------------------------------------------------------------------------
@@ -151,15 +151,15 @@ namespace hgl
     //--------------------------------------------------------------------------------------------------
     Color3f Color3ub::toColor3f() const
     {
-        return Color3f(float(r)/255.0f, float(g)/255.0f, float(b)/255.0f);
+        return Color3f(ColorFromUNorm8(r), ColorFromUNorm8(g), ColorFromUNorm8(b));
     }
 
     //--------------------------------------------------------------------------------------------------
     const Color3ub &Color3ub::operator = (const Color3f &v)
     {
-        r = uint8(v.r * 255.0f);
-        g = uint8(v.g * 255.0f);
-        b = uint8(v.b * 255.0f);
+        r = ColorUNorm8(v.r);
+        g = ColorUNorm8(v.g);
+        b = ColorUNorm8(v.b);
         clamp();
         return *this;
     }

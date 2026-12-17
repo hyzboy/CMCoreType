@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include<hgl/platform/Platform.h>
+#include<hgl/color/ColorUtils.h>
 #include<glm/glm.hpp>
 
 namespace hgl
@@ -68,21 +69,21 @@ namespace hgl
         bool operator==(const CMYKub &) const;
         bool operator!=(const CMYKub &) const;
 
-        void operator+=(const CMYKub &v) {x+=v.x;y+=v.y;z+=v.z;w+=v.w;clamp();}
-        void operator-=(const CMYKub &v) {x-=v.x;y-=v.y;z-=v.z;w-=v.w;clamp();}
-        void operator*=(const CMYKub &v) {x*=v.x;y*=v.y;z*=v.z;w*=v.w;clamp();}
-        void operator/=(const CMYKub &v) {x/=v.x;y/=v.y;z/=v.z;w/=v.w;clamp();}
+        void operator+=(const CMYKub &v) {x=ColorAddU8(x,int(v.x));y=ColorAddU8(y,int(v.y));z=ColorAddU8(z,int(v.z));w=ColorAddU8(w,int(v.w));}
+        void operator-=(const CMYKub &v) {x=ColorAddU8(x,-int(v.x));y=ColorAddU8(y,-int(v.y));z=ColorAddU8(z,-int(v.z));w=ColorAddU8(w,-int(v.w));}
+        void operator*=(const CMYKub &v) {x=ColorMulU8(x,v.x);y=ColorMulU8(y,v.y);z=ColorMulU8(z,v.z);w=ColorMulU8(w,v.w);}
+        void operator/=(const CMYKub &v) {x=ColorDivideU8(x,v.x);y=ColorDivideU8(y,v.y);z=ColorDivideU8(z,v.z);w=ColorDivideU8(w,v.w);}
 
-        void operator*=(float v) {x=uint8(x*v);y=uint8(y*v);z=uint8(z*v);w=uint8(w*v);clamp();}
-        void operator/=(float v) {x=uint8(x/v);y=uint8(y/v);z=uint8(z/v);w=uint8(w/v);clamp();}
+        void operator*=(float v) {x=ColorScaleU8(x,v);y=ColorScaleU8(y,v);z=ColorScaleU8(z,v);w=ColorScaleU8(w,v);}
+        void operator/=(float v) {x=ColorDivideU8Float(x,v);y=ColorDivideU8Float(y,v);z=ColorDivideU8Float(z,v);w=ColorDivideU8Float(w,v);}
 
-        CMYKub operator+(const CMYKub &v) {return CMYKub(x+v.x,y+v.y,z+v.z,w+v.w);}
-        CMYKub operator-(const CMYKub &v) {return CMYKub(x-v.x,y-v.y,z-v.z,w-v.w);}
-        CMYKub operator*(const CMYKub &v) {return CMYKub(x*v.x,y*v.y,z*v.z,w*v.w);}
-        CMYKub operator/(const CMYKub &v) {return CMYKub(x/v.x,y/v.y,z/v.z,w/v.w);}
+        CMYKub operator+(const CMYKub &v) const {return CMYKub(ColorAddU8(x,int(v.x)),ColorAddU8(y,int(v.y)),ColorAddU8(z,int(v.z)),ColorAddU8(w,int(v.w)));}
+        CMYKub operator-(const CMYKub &v) const {return CMYKub(ColorAddU8(x,-int(v.x)),ColorAddU8(y,-int(v.y)),ColorAddU8(z,-int(v.z)),ColorAddU8(w,-int(v.w)));}
+        CMYKub operator*(const CMYKub &v) const {return CMYKub(ColorMulU8(x,v.x),ColorMulU8(y,v.y),ColorMulU8(z,v.z),ColorMulU8(w,v.w));}
+        CMYKub operator/(const CMYKub &v) const {return CMYKub(ColorDivideU8(x,v.x),ColorDivideU8(y,v.y),ColorDivideU8(z,v.z),ColorDivideU8(w,v.w));}
 
-        CMYKub operator*(float v) {return CMYKub(uint8(x*v),uint8(y*v),uint8(z*v),uint8(w*v));}
-        CMYKub operator/(float v) {return CMYKub(uint8(x/v),uint8(y/v),uint8(z/v),uint8(w/v));}
+        CMYKub operator*(float v) const {return CMYKub(ColorScaleU8(x,v),ColorScaleU8(y,v),ColorScaleU8(z,v),ColorScaleU8(w,v));}
+        CMYKub operator/(float v) const {return CMYKub(ColorDivideU8Float(x,v),ColorDivideU8Float(y,v),ColorDivideU8Float(z,v),ColorDivideU8Float(w,v));}
 
         operator uint8 *() {return(&x);}
         operator const uint8 *() const {return(&x);}

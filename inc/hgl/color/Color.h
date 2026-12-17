@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include<hgl/color/Color4f.h>
+#include<hgl/color/YCbCr.h>
 #include<hgl/type/EnumUtil.h>
 
 namespace hgl
@@ -274,23 +275,23 @@ namespace hgl
         ENUM_CLASS_RANGE(AliceBlue,CementGray)
     };//enum COLOR_ENUM
 
+     bool IsValidColor(const enum class COLOR &ce);
     bool GetRGB(const enum class COLOR &ce,Color3ub &);
     bool GetBGR(const enum class COLOR &ce,Color3ub &);
 
-    const uint32 GetRGBA(const enum class COLOR &ce,const uint8 &alpha=255);
-    const uint32 GetABGR(const enum class COLOR &ce,const uint8 &alpha=255);
+     uint32 GetRGBA(const enum class COLOR &ce,const uint8 &alpha=255);
+     uint32 GetABGR(const enum class COLOR &ce,const uint8 &alpha=255);
 
-    const Color3f GetColor3f(const enum class COLOR &ce);
-    const Color4f GetColor4f(const enum class COLOR &ce,const float &alpha=1.0f);
+     Color3f GetColor3f(const enum class COLOR &ce);
+     Color4f GetColor4f(const enum class COLOR &ce,const float &alpha=1.0f);
 
-    const Color4ub GetColor4ub(const enum class COLOR &ce,const float &alpha=1.0f);
+     Color4ub GetColor4ub(const enum class COLOR &ce,const float &alpha=1.0f);
 
-    const Color3f GetYCbCrColor3f(const enum class COLOR &ce);
-    const Color4f GetYCbCrColor4f(const enum class COLOR &ce,const float &alpha);
+     YCbCrf GetYCbCr(const enum class COLOR &ce);
 
     /**
      * 根据光谱值获取对应的RGB值
      * @param l 光谱值(从400到700)
      */
-    const Color3f GetSpectralColor(const double l);
+     Color3f GetSpectralColor(const double l);
 }//namespace hgl
