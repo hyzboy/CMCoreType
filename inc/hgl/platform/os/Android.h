@@ -11,35 +11,27 @@
 #define HGL_PLUGIN_FUNC             extern "C"                                  //插件函数定义
 
 #define HGL_DIRECTORY_SEPARATOR     '/'                                         //目录分隔符
+#define HGL_DIRECTORY_SEPARATOR_RAWCHAR '/'                                     //目录分隔符(原始char版本)
+#define HGL_DIRECTORY_SEPARATOR_U8CHAR  U8_TEXT('/')                            //目录分隔符(U8字符版本)
+#define HGL_DIRECTORY_SEPARATOR_RAWSTR  "/"                                     //目录分隔符(原始char字符串版本)
 #define HGL_DIRECTORY_SEPARATOR_STR OS_TEXT("/")                                //目录分隔符
 #define HGL_DIRECTORY_SEPARATOR_U8STR U8_TEXT("/")                              //目录分隔符
 
-#define HGL_LINE_END                "\n"                                        //换行符
+#define HGL_LINE_END                U8_TEXT("\n")                                //换行符
 #define HGL_LINE_END_SIZE           1                                           //换行符长度
 
 #define HGL_MEM_ALIGN               16                                          //内存对齐字节数
 
 #define HGL_MAX_PATH                _POSIX_PATH_MAX
+#define HGL_MAX_FILENAME            256                                         //文件名最大长度
 
 #define HGL_FMT_I64                 "%lld"
 #define HGL_FMT_U64                 "%llu"
 #define HGL_FMT_DOUBLE              "%lf"
 #define HGL_FMT_LONG_DOUBLE         "%le"
 //--------------------------------------------------------------------------------------------------
-#include<malloc.h>
-#include<stdlib.h>
+#include<hgl/platform/os/PosixMemory.h>
 #include<hgl/platform/os/PosixThread.h>
-
-#define hgl_malloc(size)        memalign(HGL_MEM_ALIGN,size)            //这个所有版本linux libc都支持
-//#define hgl_malloc(size)      aligned_alloc(HGL_MEM_ALIGN,size)         //这个是C11新增，需要libc 2.16
-#define hgl_realloc(ptr,size)   realloc(ptr,size)
-#define hgl_free                free
-
-template<typename T>
-inline T *hgl_align_malloc(size_t n)
-{
-    return (T *)memalign(alignof(T),n*sizeof(T));
-}
 
 #define OS_EXTERNAL_H           <dlfcn.h>
 typedef void *                  ExternalModulePointer;

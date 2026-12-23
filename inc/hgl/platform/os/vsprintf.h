@@ -3,6 +3,8 @@
 #include<stdarg.h>
 #include<cstddef>
 #include<stdio.h>
+#include<wchar.h>
+#include<limits.h>
 
 namespace hgl
 {

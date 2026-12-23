@@ -16,15 +16,19 @@
 #define HGL_PLUGIN_FUNC         extern "C"                                      //插件函数定义
 
 #define HGL_DIRECTORY_SEPARATOR     '/'                                         //目录分隔符
+#define HGL_DIRECTORY_SEPARATOR_RAWCHAR '/'                                     //目录分隔符(原始char版本)
+#define HGL_DIRECTORY_SEPARATOR_U8CHAR  U8_TEXT('/')                            //目录分隔符(U8字符版本)
+#define HGL_DIRECTORY_SEPARATOR_RAWSTR  "/"                                     //目录分隔符(原始char字符串版本)
 #define HGL_DIRECTORY_SEPARATOR_STR OS_TEXT("/")                                //目录分隔符
 #define HGL_DIRECTORY_SEPARATOR_U8STR U8_TEXT("/")                              //目录分隔符
 
-#define HGL_LINE_END                "\n"                                        //换行符
+#define HGL_LINE_END                U8_TEXT("\n")                                //换行符
 #define HGL_LINE_END_SIZE           1                                           //换行符长度
 
 #define HGL_MEM_ALIGN               16                                          //内存对齐字节数
 
 #define HGL_MAX_PATH                __DARWIN_MAXPATHLEN
+#define HGL_MAX_FILENAME            256                                         //文件名最大长度
 
 #define HGL_FMT_I64                 "%lld"
 #define HGL_FMT_U64                 "%llu"
@@ -34,16 +38,7 @@
 //--------------------------------------------------------------------------------------------------
 #include<hgl/platform/os/PosixThread.h>
 #include<stdlib.h>
-
-#define hgl_malloc(size)        malloc(size)
-#define hgl_realloc(ptr,size)   realloc(ptr,size)
-#define hgl_free                free
-
-template<typename T>
-inline T *hgl_align_malloc(size_t n)
-{
-    return (T *)hgl_malloc(n*sizeof(T));
-}
+#include<hgl/platform/os/PosixMemory.h>
 
 #define OS_EXTERNAL_H           <dlfcn.h>
 using ExternalModulePointer=void *;
